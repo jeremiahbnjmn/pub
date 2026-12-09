@@ -4,7 +4,7 @@ The output holds only sums over races (no race ids, no per-race values), so it i
 Usage: python3 -I wr_shard.py <cm dir> <shard> <shards> <out.json> [options]
   --races N        0 = all races; else a fixed hash sample of about N races (of --total) for a trial run
   --seeds 50       seeds per race (the same seeds for both sims)
-  --shape-seeds 10 GlobalSim seeds that also return frames (for positions at the quarter marks); Kachi uses all
+  --shape-seeds 10 first seeds that also count positions at the quarter marks (both sims, so the noise is equal)
   --unique-level 4 assumed level of each uma's own unique skill (levels are not in the data)
   --gs-bin, --gs-dir     GlobalSim engine and source folder (settings + skill table)
   --kachi-bin, --kachi-data  Kachi wholerace helper (scripts/kachi_wholerace.rs) and its data folder
@@ -96,7 +96,7 @@ for fn in files:
             "act": [set(th[h["frame_order"]]["activatedSkillIds"]) for h in hs],
             "learned": [list(dict.fromkeys(h["skill_array"])) for h in hs],
             "rank_score": [h["rank_score"] for h in hs]}}
-        kjobs.write(json.dumps({"id": rid, "seeds": seeds, "distance": DISTANCE, "scenario": r["replay"]["raceScenario"], "race": {
+        kjobs.write(json.dumps({"id": rid, "seeds": seeds, "shape_seeds": a.shape_seeds, "distance": DISTANCE, "scenario": r["replay"]["raceScenario"], "race": {
             "course_set_id": COURSE, "ground_condition": int(race["groundCondition"]), "weather": int(race["weather"]),
             "season": int(race["season"]), "time": TIME_DAYTIME, "race_type": RACE_TYPE_CHAMPIONS,
             "race_instance_id": RACE_INSTANCE, "horses": k_h}}, separators=(",", ":")) + "\n")
@@ -183,7 +183,7 @@ for line in p.stdout:
     if rid not in races: stats["errors"]["kachi bad reply"] = stats["errors"].get("kachi bad reply", 0) + 1; continue
     if "error" in j: stats["errors"]["kachi: " + j["error"][:80]] = stats["errors"].get("kachi: " + j["error"][:80], 0) + 1; continue
     sim, real = j["sim"], j["real"]
-    sim["nq"] = sim["n"]; sim["sk"] = [{s: c for s, c in hk} for hk in sim["sk"]]
+    sim["sk"] = [{s: c for s, c in hk} for hk in sim["sk"]]
     tr = races[rid]["truth"]; rc = acc["real_check"]; add(rc, "races", 1)
     realq = None
     if not real or "error" in real: add(rc, "decode_failed", 1)

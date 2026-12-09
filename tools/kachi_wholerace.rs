@@ -5,7 +5,7 @@
 //! stdout: one JSON per line {"id":..,"sim":AGG,"real":REAL} or {"id":..,"error":..}.
 //!   AGG: n, place[h][k] = seeds where horse h finished place k+1, t_sum/t_sq (raw finish time, as in the team
 //!        data's finishTime), q_sum[h][m] (place in the field at quarter mark m: 25/50/75 %),
-//!        sk[h] = [[skill id, seeds it activated in]].
+//!        nq = seeds counted in q_sum (job field shape_seeds, default all), sk[h] = [[skill id, seeds it activated in]].
 //!   REAL: place, t (raw finish time), q, sk (skill ids that activated), from the decoded replay.
 //! Usage: wholerace <data_dir>   (threads: RUNSEEDS_THREADS, default all cores). Horses are indexed in input order.
 use std::collections::BTreeMap;
@@ -35,7 +35,11 @@ struct Race {
 }
 
 #[derive(Deserialize)]
-struct Job { id: String, seeds: Vec<i32>, race: Race, distance: f32, #[serde(default)] scenario: Option<String> }
+struct Job {
+    id: String, seeds: Vec<i32>, race: Race, distance: f32, #[serde(default)] scenario: Option<String>,
+    /// Seeds (the first ones) that also count positions at the quarter marks; default all.
+    #[serde(default)] shape_seeds: Option<usize>,
+}
 
 fn input(r: &Race, seed: i32) -> RaceInput {
     RaceInput {
@@ -81,7 +85,8 @@ fn run(job: &Job, data: &GameData) -> Result<Value, String> {
     let (mut t_sum, mut t_sq) = (vec![0f64; n], vec![0f64; n]);
     let mut q_sum = vec![[0u32; 3]; n];
     let mut sk: Vec<BTreeMap<i32, u32>> = vec![BTreeMap::new(); n];
-    for &s in &job.seeds {
+    let nq = job.shape_seeds.unwrap_or(job.seeds.len()).min(job.seeds.len());
+    for (i, &s) in job.seeds.iter().enumerate() {
         let inp = input(&job.race, s);
         let o = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| uma_race_sim::sim::simulate(&inp, data)))
             .map_err(|p| format!("panic: {}", p.downcast_ref::<String>().cloned()
@@ -91,13 +96,15 @@ fn run(job: &Job, data: &GameData) -> Result<Value, String> {
             let t = r.finish_time_raw as f64;
             t_sum[h] += t; t_sq[h] += t * t;
         }
+        if i < nq {
         let q = quarter_places(o.frames.iter().map(|f| f.horses.iter().map(|x| x.distance).collect()), n, job.distance);
         for h in 0..n { for m in 0..3 { q_sum[h][m] += q[h][m] as u32; } }
+        }
         for (h, ids) in activated(&o.events, n).into_iter().enumerate() {
             for id in ids { *sk[h].entry(id).or_insert(0) += 1; }
         }
     }
-    let sim = json!({"n": job.seeds.len(), "place": place, "t_sum": t_sum, "t_sq": t_sq,
+    let sim = json!({"n": job.seeds.len(), "place": place, "t_sum": t_sum, "t_sq": t_sq, "nq": nq,
         "q_sum": q_sum, "sk": sk.iter().map(|m| m.iter().map(|(k, v)| [*k as i64, *v as i64]).collect::<Vec<_>>()).collect::<Vec<_>>()});
     let real = match &job.scenario {
         None => Value::Null,

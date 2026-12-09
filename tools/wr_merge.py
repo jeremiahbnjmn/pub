@@ -19,7 +19,7 @@ for p in paths:
 SIMS = ("globalsim", "kachi")
 def mean(s, k):
     d = acc[s]
-    if k.startswith("sk_"): base = d.get(k[:4] + "n", 0)
+    if k.startswith("sk_"): base = d.get(k[:5] + "n", 0)
     elif k.startswith("q"): base = d.get("q_races", 0)
     else: base = d.get("races", 0)
     return d.get(k, 0) / base if base else float("nan")
@@ -75,7 +75,7 @@ json.dump(res, open(out.rsplit(".", 1)[0] + ".json", "w"), indent=1)
 f = lambda x: "n/a" if x != x else (f"{x:.3f}" if abs(x) < 100 else f"{x:.0f}")
 L = [f"# Whole-race test results", "",
      f"Races scored: {stats['races']} (files {stats['files']}, shards {stats['shards']}). Seeds per race: {settings['seeds']} "
-     f"(GlobalSim positions from the first {settings['shape_seeds']}). Unique skill level assumed: {settings['unique_level']}.", "",
+     f"(positions from the first {settings['shape_seeds']}, both sims). Unique skill level assumed: {settings['unique_level']}.", "",
      f"Skipped: {json.dumps(stats['skipped'])}. Errors: {json.dumps(stats['errors'])}. Slowest shard seconds: {json.dumps(stats['seconds_max'])}.", "",
      "| Measure | GlobalSim | Kachi | Better |", "|---|---|---|---|"]
 for k, v in res["metrics"].items(): L.append(f"| {v['label']} | {f(v['globalsim'])} | {f(v['kachi'])} | {v['better']} |")
