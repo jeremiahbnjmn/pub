@@ -1,0 +1,135 @@
+name: whole_race_test
+
+# umalyfetor whole-race test (Aryu's go, 9 Dec 2026): GlobalSim vs Kachi's uma-race-simulator on real CM19 races.
+# Race data is read from the private repo umalyfe-real-kyoto2200 with the read-only secret CM19_READ_TOKEN.
+# Logs, uploads and the stored result hold only summed scores over all races: no race data, no race ids.
+# Starts when tools/wr_run.json changes on main (races: 0 = all), or by hand: Actions > whole_race_test > Run workflow.
+# To be removed after the test (umalyfetor HANDOFF).
+on:
+  push:
+    branches: [main]
+    paths: ['tools/wr_run.json']
+  workflow_dispatch:
+    inputs:
+      races:
+        description: 'Races (0 = all 148,925)'
+        default: '5000'
+      seeds:
+        description: 'Seeds per race'
+        default: '50'
+
+concurrency:
+  group: whole-race-test
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  GS_SHA: 80b54cacf174b54ff6f7ca27ee7f88b5856c0bd1      # daftuyda/GlobalSim, as in the base test
+  KACHI_SHA: 96ee9f6a4df03e73921daddca88e68c1e690c19b   # kachi-dev/uma-race-simulator, as in the base test
+  SHARDS: 20
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      races: ${{ steps.cfg.outputs.races }}
+      seeds: ${{ steps.cfg.outputs.seeds }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: cfg
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then R='${{ github.event.inputs.races }}'; S='${{ github.event.inputs.seeds }}'
+          else R=$(python3 -c "import json;print(json.load(open('tools/wr_run.json'))['races'])"); S=$(python3 -c "import json;print(json.load(open('tools/wr_run.json'))['seeds'])"); fi
+          echo "races=$R" >> "$GITHUB_OUTPUT"; echo "seeds=$S" >> "$GITHUB_OUTPUT"; echo "races $R, seeds $S"
+      - name: Get the two sims at the pinned commits
+        run: |
+          for x in "gs https://github.com/daftuyda/GlobalSim $GS_SHA" "kachi https://github.com/kachi-dev/uma-race-simulator $KACHI_SHA"; do
+            set -- $x; git init -q src/$1; git -C src/$1 fetch -q --depth 1 $2 $3; git -C src/$1 checkout -q FETCH_HEAD
+          done
+          cp tools/kachi_wholerace.rs src/kachi/src/bin/wholerace.rs
+      - name: Build
+        run: |
+          rustup update stable --no-self-update && rustup default stable
+          (cd src/gs && cargo build --release --locked -q)
+          (cd src/kachi && cargo build --release --bin wholerace -q)
+      - name: Pack
+        run: |
+          mkdir -p sims/gs/examples sims/gs/bin sims/kachi
+          cp src/gs/target/release/race_engine_rs_v2 sims/gs/bin/
+          cp -r src/gs/data sims/gs/bin/data; cp -r src/gs/data sims/gs/data; cp src/gs/examples/v77-settings.json sims/gs/examples/
+          cp src/kachi/target/release/wholerace sims/kachi/; cp -r src/kachi/data sims/kachi/data
+          cp src/gs/LICENSE sims/gs/; cp src/kachi/LICENSE sims/kachi/
+          tar czf sims.tgz sims
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sims
+          path: sims.tgz
+          retention-days: 1
+
+  shard:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: sims
+      - run: tar xzf sims.tgz && pip install -q orjson
+      - uses: actions/checkout@v4
+        with:
+          repository: jeremiahbnjmn/umalyfe-real-kyoto2200
+          token: ${{ secrets.CM19_READ_TOKEN }}
+          path: data
+          filter: 'blob:none'
+          sparse-checkout: |
+            /README.md
+          sparse-checkout-cone-mode: false
+      - name: Get this shard's race files
+        run: |
+          git -C data ls-tree --name-only HEAD cm19-2026-09-19/replays/ | LC_ALL=C sort \
+            | awk -v k=${{ matrix.shard }} -v n=$SHARDS '(NR-1)%n==k' > files.txt
+          sed 's#/replays/#/teams/#' files.txt > teams.txt
+          git -C data sparse-checkout add $(sed 's#^#/#' files.txt teams.txt) 2>&1 | tail -n 2
+          echo "files: $(wc -l < files.txt)"
+      - name: Run both sims
+        run: |
+          python3 -I tools/wr_shard.py data/cm19-2026-09-19 0 1 shard-${{ matrix.shard }}.json \
+            --races ${{ needs.build.outputs.races }} --seeds ${{ needs.build.outputs.seeds }} \
+            --gs-bin sims/gs/bin/race_engine_rs_v2 --gs-dir sims/gs --kachi-bin sims/kachi/wholerace --kachi-data sims/kachi/data
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}
+          path: shard-${{ matrix.shard }}.json
+          retention-days: 1
+
+  merge:
+    needs: [build, shard]
+    if: ${{ always() && needs.build.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # stores the summary (sums only) in results/ of this repo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          merge-multiple: true
+          path: shards
+      - name: Merge
+        run: |
+          mkdir -p results
+          N="results/whole-race-${{ github.run_id }}"
+          python3 -I tools/wr_merge.py "$N.md" shards/*.json > /dev/null
+          echo "shards merged: $(ls shards | wc -l) of $SHARDS" | tee -a "$N.md"
+          cat "$N.md" >> "$GITHUB_STEP_SUMMARY"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results && git commit -q -m "whole_race_test result ${{ github.run_id }}" && git push -q
