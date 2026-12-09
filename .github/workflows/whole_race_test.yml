@@ -1,7 +1,7 @@
 name: whole_race_test
 
 # umalyfetor whole-race test (Aryu's go, 9 Dec 2026): GlobalSim vs Kachi's uma-race-simulator on real CM19 races.
-# Race data is read from the private repo umalyfe-real-kyoto2200 with the read-only secret CM19_READ_TOKEN.
+# Race data is read from the private repo old-umalyfe-real-kyoto2200 (archived, so read-only) with the secret COURSE_TOKEN.
 # Logs, uploads and the stored result hold only summed scores over all races: no race data, no race ids.
 # Starts when tools/wr_run.json changes on main (races: 0 = all), or by hand: Actions > whole_race_test > Run workflow.
 # To be removed after the test (umalyfetor HANDOFF).
@@ -85,8 +85,8 @@ jobs:
       - run: tar xzf sims.tgz && pip install -q orjson
       - uses: actions/checkout@v4
         with:
-          repository: jeremiahbnjmn/umalyfe-real-kyoto2200
-          token: ${{ secrets.CM19_READ_TOKEN }}
+          repository: jeremiahbnjmn/old-umalyfe-real-kyoto2200
+          token: ${{ secrets.COURSE_TOKEN }}
           path: data
           filter: 'blob:none'
           sparse-checkout: |
