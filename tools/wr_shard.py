@@ -67,6 +67,7 @@ for fn in files:
         if any((h["speed"], h["chara_id"]) != (th[h["frame_order"]]["speed"], th[h["frame_order"]]["charaId"]) for h in hs):
             skip("replay and team data disagree"); continue
         if race["courseId"] != COURSE: skip("other course"); continue
+        if any(th[h["frame_order"]]["strategy"] not in GS_STYLE for h in hs): skip("unknown strategy code"); continue  # 5 umas have code 6
         if sorted(th[h["frame_order"]]["finishOrder"] for h in hs) != list(range(1, 10)): skip("finish places not 1-9"); continue
         if any(str(s) not in skill_ids for h in hs for s in h["skill_array"]): skip("skill missing from GlobalSim table"); continue
         rng = random.Random(zlib.crc32(rid.encode()))
