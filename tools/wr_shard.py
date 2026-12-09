@@ -201,7 +201,7 @@ stats["seconds"]["kachi"] = round(time.time() - t0)
 
 # ---------- 4. GlobalSim ----------
 t0 = time.time()
-gs = subprocess.Popen([a.gs_bin], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1 << 20,
+gs = subprocess.Popen([os.path.abspath(a.gs_bin)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1 << 20,
                       cwd=os.path.dirname(os.path.abspath(a.gs_bin)))
 def gs_run(prefix, seeds, frames):
     gs.stdin.write(prefix + ',"seeds":' + json.dumps(seeds) + ',"omitFrames":' + ("false" if frames else "true") + ',"skillData":' + skill_text + "}\n")
