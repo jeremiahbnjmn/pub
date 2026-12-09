@@ -1,0 +1,481 @@
+{
+ "settings": {
+  "seeds": 50,
+  "shape_seeds": 10,
+  "unique_level": 4,
+  "races_option": 0
+ },
+ "stats": {
+  "races": 148922,
+  "skipped": {
+   "unknown strategy code": 3
+  },
+  "errors": {},
+  "files": 219,
+  "shards": 20,
+  "seconds_max": {
+   "prepare": 6,
+   "kachi": 922,
+   "globalsim": 2502
+  }
+ },
+ "metrics": {
+  "win_hit": {
+   "label": "Sim's favourite = real winner",
+   "better": "higher",
+   "globalsim": 0.5899128402788036,
+   "kachi": 0.5897651119377929
+  },
+  "win_p": {
+   "label": "Win chance the sim gave the real winner (mean)",
+   "better": "higher",
+   "globalsim": 0.4748276278857398,
+   "kachi": 0.4747897557110443
+  },
+  "win_ll": {
+   "label": "Winner log-loss (random = 2.197)",
+   "better": "lower",
+   "globalsim": 1.0182398840475921,
+   "kachi": 1.018291278660472
+  },
+  "place_ll": {
+   "label": "Place log-loss per uma (random = 2.197)",
+   "better": "lower",
+   "globalsim": 1.3913098245949254,
+   "kachi": 1.391314851801782
+  },
+  "place_mae": {
+   "label": "Mean sim place vs real place, average miss (places)",
+   "better": "lower",
+   "globalsim": 0.9541666703971797,
+   "kachi": 0.9541542850918224
+  },
+  "place_rho": {
+   "label": "Rank correlation, mean sim place vs real place",
+   "better": "higher",
+   "globalsim": 0.8383848141504321,
+   "kachi": 0.8383834038830371
+  },
+  "top3": {
+   "label": "Real top 3 found in sim's top 3 (share)",
+   "better": "higher",
+   "globalsim": 0.7753857724177875,
+   "kachi": 0.7753835341095902
+  },
+  "time_bias": {
+   "label": "Finish time: sim mean minus real (s)",
+   "better": "near 0",
+   "globalsim": 0.004130284244770751,
+   "kachi": 0.003527539924941749
+  },
+  "time_mae": {
+   "label": "Finish time: average miss (s)",
+   "better": "lower",
+   "globalsim": 0.36698990941598375,
+   "kachi": 0.36690842859617484
+  },
+  "time_in_2sd": {
+   "label": "Real time within sim mean +/- 2 SD (share; ~0.95 if spread is right)",
+   "better": "near 0.95",
+   "globalsim": 0.9469088217694398,
+   "kachi": 0.9466588773540928
+  },
+  "time_sd": {
+   "label": "Sim's spread of finish time across seeds (s)",
+   "better": "-",
+   "globalsim": 0.46375397203585855,
+   "kachi": 0.4630881799831562
+  },
+  "winner_time_err": {
+   "label": "Real winner's time: sim mean minus real (s)",
+   "better": "near 0",
+   "globalsim": 0.25404641354613466,
+   "kachi": 0.2535561306162134
+  },
+  "sk_u_brier": {
+   "label": "Unique skills: Brier score (activation chance vs real)",
+   "better": "lower",
+   "globalsim": 0.12088014837017387,
+   "kachi": 0.12087637107530685
+  },
+  "sk_u_ll": {
+   "label": "Unique skills: log-loss",
+   "better": "lower",
+   "globalsim": 0.3764457678708142,
+   "kachi": 0.3764225131377729
+  },
+  "sk_u_p": {
+   "label": "Unique skills: mean sim activation chance",
+   "better": "-",
+   "globalsim": 0.5545919670288221,
+   "kachi": 0.5545874110153337
+  },
+  "sk_u_y": {
+   "label": "Unique skills: real activation share",
+   "better": "-",
+   "globalsim": 0.5545987261146497,
+   "kachi": 0.5545987261146497
+  },
+  "sk_u_wrongside": {
+   "label": "Unique skills: sim on the wrong side of 50%",
+   "better": "lower",
+   "globalsim": 0.17504983139752717,
+   "kachi": 0.17504983139752717
+  },
+  "sk_o_brier": {
+   "label": "Other skills: Brier score",
+   "better": "lower",
+   "globalsim": 0.10708434947031253,
+   "kachi": 0.10714344153412288
+  },
+  "sk_o_ll": {
+   "label": "Other skills: log-loss",
+   "better": "lower",
+   "globalsim": 0.35445849048455297,
+   "kachi": 0.35472814961487376
+  },
+  "sk_o_p": {
+   "label": "Other skills: mean sim activation chance",
+   "better": "-",
+   "globalsim": 0.7429041843169671,
+   "kachi": 0.7431522685835172
+  },
+  "sk_o_y": {
+   "label": "Other skills: real activation share",
+   "better": "-",
+   "globalsim": 0.7446167674346291,
+   "kachi": 0.7446167674346291
+  },
+  "sk_o_wrongside": {
+   "label": "Other skills: sim on the wrong side of 50%",
+   "better": "lower",
+   "globalsim": 0.14251938334569916,
+   "kachi": 0.14257026791258517
+  },
+  "q1_mae": {
+   "label": "Position at 25%: average miss (places)",
+   "better": "lower",
+   "globalsim": 0.8609039929926037,
+   "kachi": 0.8609195865397101
+  },
+  "q2_mae": {
+   "label": "Position at 50%: average miss (places)",
+   "better": "lower",
+   "globalsim": 0.9004289344608439,
+   "kachi": 0.9005442073329962
+  },
+  "q3_mae": {
+   "label": "Position at 75%: average miss (places)",
+   "better": "lower",
+   "globalsim": 1.0053106846387905,
+   "kachi": 1.0052462959729866
+  },
+  "q1_rho": {
+   "label": "Position at 25%: rank correlation",
+   "better": "higher",
+   "globalsim": 0.853428129168981,
+   "kachi": 0.8534149994717151
+  },
+  "q2_rho": {
+   "label": "Position at 50%: rank correlation",
+   "better": "higher",
+   "globalsim": 0.8461376978658341,
+   "kachi": 0.846118415799948
+  },
+  "q3_rho": {
+   "label": "Position at 75%: rank correlation",
+   "better": "higher",
+   "globalsim": 0.8323993943728405,
+   "kachi": 0.8324544481348515
+  }
+ },
+ "paired": {
+  "place_ll": {
+   "races": 148922.0,
+   "globalsim_minus_kachi": -5.027206856201675e-06,
+   "se": 6.822850305349538e-05,
+   "z": -0.07368191637239986
+  },
+  "q_mae": {
+   "races": 148922.0,
+   "globalsim_minus_kachi": -2.215925115160952e-05,
+   "se": 3.578333101865792e-05,
+   "z": -0.6192618328365066
+  },
+  "sk_brier": {
+   "races": 148922.0,
+   "globalsim_minus_kachi": -5.45289513601688e-05,
+   "se": 3.4134455944917456e-06,
+   "z": -15.974753324957575
+  },
+  "time_mae": {
+   "races": 148922.0,
+   "globalsim_minus_kachi": 8.1480819809004e-05,
+   "se": 1.108689285736736e-05,
+   "z": 7.349292615816985
+  },
+  "win_ll": {
+   "races": 148922.0,
+   "globalsim_minus_kachi": -5.139461288043122e-05,
+   "se": 0.0001317918064203297,
+   "z": -0.3899681951131014
+  }
+ },
+ "calibration": {
+  "globalsim_win": [
+   {
+    "bin": "0-10%",
+    "n": 956214.0,
+    "predicted": 0.009902992426381377,
+    "real": 0.012693811217990951
+   },
+   {
+    "bin": "10-20%",
+    "n": 118377.0,
+    "predicted": 0.1353778183261942,
+    "real": 0.13437576556256706
+   },
+   {
+    "bin": "20-30%",
+    "n": 72324.0,
+    "predicted": 0.23695702671312804,
+    "real": 0.23479066423317294
+   },
+   {
+    "bin": "30-40%",
+    "n": 50379.0,
+    "predicted": 0.33745647988249394,
+    "real": 0.32946267293912146
+   },
+   {
+    "bin": "40-50%",
+    "n": 38250.0,
+    "predicted": 0.43793882352941366,
+    "real": 0.42669281045751634
+   },
+   {
+    "bin": "50-60%",
+    "n": 30681.0,
+    "predicted": 0.5382881913888024,
+    "real": 0.5267429353671653
+   },
+   {
+    "bin": "60-70%",
+    "n": 25265.0,
+    "predicted": 0.6385125667920027,
+    "real": 0.6254106471403127
+   },
+   {
+    "bin": "70-80%",
+    "n": 20951.0,
+    "predicted": 0.7385594959667822,
+    "real": 0.7273638489809555
+   },
+   {
+    "bin": "80-90%",
+    "n": 16973.0,
+    "predicted": 0.8379414363989887,
+    "real": 0.8191244918399812
+   },
+   {
+    "bin": "90-100%",
+    "n": 10884.0,
+    "predicted": 0.9366280779125303,
+    "real": 0.9071113561190739
+   }
+  ],
+  "globalsim_sk": [
+   {
+    "bin": "0-10%",
+    "n": 2238034.0,
+    "predicted": 0.008902599334950459,
+    "real": 0.02968721654809534
+   },
+   {
+    "bin": "10-20%",
+    "n": 514057.0,
+    "predicted": 0.14047407194138464,
+    "real": 0.15664410756005656
+   },
+   {
+    "bin": "20-30%",
+    "n": 578372.0,
+    "predicted": 0.2410802044358774,
+    "real": 0.25726522030803706
+   },
+   {
+    "bin": "30-40%",
+    "n": 660053.0,
+    "predicted": 0.34112072818390027,
+    "real": 0.35523510990784074
+   },
+   {
+    "bin": "40-50%",
+    "n": 774206.0,
+    "predicted": 0.44157614381684046,
+    "real": 0.4532307938713986
+   },
+   {
+    "bin": "50-60%",
+    "n": 948340.0,
+    "predicted": 0.5418674315122977,
+    "real": 0.5509690617289158
+   },
+   {
+    "bin": "60-70%",
+    "n": 1338441.0,
+    "predicted": 0.643593075824856,
+    "real": 0.6575022731670652
+   },
+   {
+    "bin": "70-80%",
+    "n": 1931718.0,
+    "predicted": 0.741749220124003,
+    "real": 0.7416662266438476
+   },
+   {
+    "bin": "80-90%",
+    "n": 4203487.0,
+    "predicted": 0.8521509261239315,
+    "real": 0.8736641745293847
+   },
+   {
+    "bin": "90-100%",
+    "n": 11553710.0,
+    "predicted": 0.94685751330232,
+    "real": 0.933013118729828
+   }
+  ],
+  "kachi_win": [
+   {
+    "bin": "0-10%",
+    "n": 956313.0,
+    "predicted": 0.00991453634950047,
+    "real": 0.012687268708048515
+   },
+   {
+    "bin": "10-20%",
+    "n": 118222.0,
+    "predicted": 0.13537209656409044,
+    "real": 0.1345857792965776
+   },
+   {
+    "bin": "20-30%",
+    "n": 72424.0,
+    "predicted": 0.2369446592289887,
+    "real": 0.23464597371037224
+   },
+   {
+    "bin": "30-40%",
+    "n": 50314.0,
+    "predicted": 0.33746829908176973,
+    "real": 0.32955042334141593
+   },
+   {
+    "bin": "40-50%",
+    "n": 38251.0,
+    "predicted": 0.43788972837311624,
+    "real": 0.42681237091840735
+   },
+   {
+    "bin": "50-60%",
+    "n": 30711.0,
+    "predicted": 0.538306795610688,
+    "real": 0.5270424277946013
+   },
+   {
+    "bin": "60-70%",
+    "n": 25259.0,
+    "predicted": 0.6385335919870125,
+    "real": 0.6242923314462172
+   },
+   {
+    "bin": "70-80%",
+    "n": 20969.0,
+    "predicted": 0.738555009776339,
+    "real": 0.7280270876055129
+   },
+   {
+    "bin": "80-90%",
+    "n": 16930.0,
+    "predicted": 0.8379716479621997,
+    "real": 0.8195510927347903
+   },
+   {
+    "bin": "90-100%",
+    "n": 10905.0,
+    "predicted": 0.9365226960110024,
+    "real": 0.9060981201283814
+   }
+  ],
+  "kachi_sk": [
+   {
+    "bin": "0-10%",
+    "n": 2232320.0,
+    "predicted": 0.008926139621558075,
+    "real": 0.02880501003440367
+   },
+   {
+    "bin": "10-20%",
+    "n": 514136.0,
+    "predicted": 0.14048259604457253,
+    "real": 0.15669005866152147
+   },
+   {
+    "bin": "20-30%",
+    "n": 578153.0,
+    "predicted": 0.24108476475947935,
+    "real": 0.2571343571684312
+   },
+   {
+    "bin": "30-40%",
+    "n": 660206.0,
+    "predicted": 0.3411203775790705,
+    "real": 0.35528001866084225
+   },
+   {
+    "bin": "40-50%",
+    "n": 773810.0,
+    "predicted": 0.441582895025731,
+    "real": 0.45307245964771714
+   },
+   {
+    "bin": "50-60%",
+    "n": 948333.0,
+    "predicted": 0.5418692168261279,
+    "real": 0.5509668017458003
+   },
+   {
+    "bin": "60-70%",
+    "n": 1338767.0,
+    "predicted": 0.6435914240492164,
+    "real": 0.6575408566240428
+   },
+   {
+    "bin": "70-80%",
+    "n": 1931740.0,
+    "predicted": 0.7417481234532075,
+    "real": 0.741628790623997
+   },
+   {
+    "bin": "80-90%",
+    "n": 4203546.0,
+    "predicted": 0.8521514311964024,
+    "real": 0.8736640445947302
+   },
+   {
+    "bin": "90-100%",
+    "n": 11559407.0,
+    "predicted": 0.9468821592678681,
+    "real": 0.9327434357143061
+   }
+  ]
+ },
+ "real_check": {
+  "races": 148922.0,
+  "place_match": 1.0,
+  "skills_match": 0.06402009105437746,
+  "time_match": 1.0,
+  "rank_score_hit": 0.33763983830461586
+ }
+}
