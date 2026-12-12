@@ -114,7 +114,8 @@ def news_for(repo, old, new):
         lines.append("new release %s (was %s)" % (n, o) if n else "release %s removed" % o)
     o, n = old.get("Last commit", ""), new.get("Last commit", "")
     if o and n and n > o:
-        lines.append("%s new commits after %s (newest %s)" % (count_after(repo, o), o, n))
+        c = count_after(repo, o)
+        lines.append("%s new commit%s after %s (newest %s)" % (c, "" if c == "1" else "s", o, n))
     o, n = old.get("README id", ""), new.get("README id", "")
     if o and n != o:
         lines.append("README changed")
