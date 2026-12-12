@@ -14,16 +14,16 @@ import urllib.request
 
 API = "https://api.github.com"
 COLS = ["Repo", "Survey file", "Version", "Last commit", "Stars", "Licence",
-        "README id", "State", "Checked"]
+        "README id", "State"]
 NEWS_KEYS = ["Version", "Last commit", "README id", "State"]
-TOP = ("Overwritten by the survey job (pub's `survey.py`) on each run that finds a change; "
+TOP = ("Overwritten by the survey job (pub's `survey.py`) on each run; "
        "a tool is watched once it has a row. Formats: dates YYYY-MM-DD; Version = latest "
        "release tag; Last commit = date (UTC) of the newest commit on the default branch; "
        "Licence = GitHub's SPDX id, `none` when GitHub finds no licence; README id = "
        "GitHub's id of the README file, `none` when there is no README; State = `active`, "
-       "`archived` or `gone` (GitHub answers not found); Checked = date (UTC+7) of the last "
-       "run that changed this file (every run's date is in pub's `last-run.txt`); "
-       "blank = not known yet.")
+       "`archived` or `gone` (GitHub answers not found); blank = not known yet. "
+       "Last run = when the job last ran; Last updated = the last run "
+       "that changed a fact in the table (both UTC+7).")
 
 
 class Gone(Exception):
@@ -47,6 +47,13 @@ def get(path):
         raise
 
 
+def read_updated(text):
+    for line in text.splitlines():
+        if line.startswith("Last updated:"):
+            return line.split(":", 1)[1].replace("UTC+7", "").strip()
+    return ""
+
+
 def read_table(text):
     head, rows = [], []
     lines = text.splitlines()
@@ -63,8 +70,8 @@ def read_table(text):
     return rows
 
 
-def write_table(rows):
-    out = [TOP, "", "| " + " | ".join(COLS) + " |", "|" + "---|" * len(COLS)]
+def write_table(rows, last_run, updated):
+    out = [TOP, "", "Last run: " + last_run + " UTC+7", "Last updated: " + updated + " UTC+7", "", "| " + " | ".join(COLS) + " |", "|" + "---|" * len(COLS)]
     for r in rows:
         out.append("| " + " | ".join(r.get(c, "") for c in COLS) + " |")
     return "\n".join(out) + "\n"
@@ -129,7 +136,8 @@ def main():
     now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7)))
     today = now.strftime("%Y-%m-%d")
     with open(facts_path, encoding="utf-8") as fh:
-        rows = read_table(fh.read())
+        text = fh.read()
+    rows, updated = read_table(text), read_updated(text)
     news, errors, changed = [], [], False
     first_run = not os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "last-run.txt"))
     if first_run:
@@ -149,11 +157,10 @@ def main():
             if row.get(k, "") != v:
                 row[k] = v
                 changed = True
-    if changed or first_run:
-        for row in rows:
-            row["Checked"] = today
-        with open(facts_path, "w", encoding="utf-8") as fh:
-            fh.write(write_table(rows))
+    if changed or first_run or not updated:
+        updated = today
+    with open(facts_path, "w", encoding="utf-8") as fh:
+        fh.write(write_table(rows, now.strftime("%Y-%m-%d %H:%M"), updated))
     if news:
         with open(news_path, "a", encoding="utf-8") as fh:
             fh.write("".join(l + "\n" for l in news))
