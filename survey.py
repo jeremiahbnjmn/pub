@@ -158,7 +158,7 @@ def main():
                 row[k] = v
                 changed = True
     if changed or first_run or not updated:
-        updated = today
+        updated = now.strftime("%Y-%m-%d %H:%M")
     with open(facts_path, "w", encoding="utf-8") as fh:
         fh.write(write_table(rows, now.strftime("%Y-%m-%d %H:%M"), updated))
     if news:
